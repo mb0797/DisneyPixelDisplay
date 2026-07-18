@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disney Pixel Display</title>
+    <style>
+        :root {
+            --bg: #040b14;
+            --panel: #0c1d2f;
+            --panel-2: #132c41;
+            --border: #3d6b90;
+            --accent: #f3d06b;
+            --text: #f8f8f2;
+            --muted: #9dc1d7;
+            --shadow: rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #02050a, #05131f 45%, #091c2d);
+            font-family: "Courier New", "Lucida Console", monospace;
+            color: var(--text);
+        }
+
+        body {
+            display: flex;
+            align-items: stretch;
+            justify-content: stretch;
+        }
+
+        .display-shell {
+            width: 800px;
+            height: 480px;
+            padding: 4px;
+            background: #030b12;
+            border-radius: 16px;
+            border: 1px solid #20425f;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.02), 0 8px 24px var(--shadow);
+        }
+
+        .display-frame {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0d243a 0%, #06111c 55%, #091a28 100%);
+            border: 1px solid #285b7e;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-panel {
+            height: 65%;
+            padding: 6px 10px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            text-align: center;
+            margin: 0;
+            letter-spacing: 2px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 2px 0 rgba(0,0,0,0.35);
+            z-index: 2;
+        }
+
+        .castle-background {
+            position: absolute;
+            inset: 0;
+            background-color: transparent;
+            background-image: url("{{ url_for('static', filename='magic_kingdom.png') }}");
+            background-position: center 18px;
+            background-size: 98% auto;
+            background-repeat: no-repeat;
+        }
+
+        .bottom-panel {
+            height: 35%;
+            padding: 6px 8px 8px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 8px;
+            background: linear-gradient(180deg, rgba(4, 10, 17, 0.18), rgba(4, 10, 17, 0.5));
+        }
+
+        .panel {
+            background: rgba(5, 18, 44, 0.85);
+            border: 2px solid rgba(92, 141, 202, 0.75);
+            border-radius: 8px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(12, 40, 78, 0.65);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .panel-value {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        .panel-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 14px;
+            height: 14px;
+            border: 1px solid rgba(255,255,255,0.28);
+            border-radius: 2px;
+            background: rgba(255,255,255,0.04);
+            display: none;
+        }
+
+        .dashboard-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .dashboard-icon img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .sun-icon img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .calendar-icon img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .clock-icon img {
+            width: 26px;
+            height: 26px;
+        }
+
+        .thermometer-icon img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .humidity-icon img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .wind-icon img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .weather-detail-icons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .date-card {
+            gap: 2px;
+        }
+
+        .date-card .panel-label {
+            font-size: 9px;
+            margin-bottom: 0;
+        }
+
+        .date-card #date-value {
+            font-size: 12px;
+            line-height: 1.1;
+        }
+
+        .date-card #weekday-value {
+            font-size: 8px;
+            line-height: 1.1;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="display-shell">
+        <div class="display-frame">
+            <section class="top-panel">
+                <h1 class="title">MAGIC KINGDOM PARK</h1>
+                <div class="castle-background"></div>
+            </section>
+
+            <section class="bottom-panel">
+                <div class="panel">
+                    <div class="panel-icon"></div>
+                    <div class="dashboard-icon sun-icon">
+                        <img src="{{ url_for('static', filename='icons/sun.png') }}" alt="Sun icon">
+                    </div>
+                    <div class="panel-label">Weather</div>
+                    <div class="panel-value">Sunny & Bright</div>
+                </div>
+                <div class="panel">
+                    <div class="panel-icon"></div>
+                    <div class="panel-label">Weather Details</div>
+                    <div class="weather-detail-icons">
+                        <div class="dashboard-icon thermometer-icon">
+                            <img src="{{ url_for('static', filename='icons/thermometer.png') }}" alt="Thermometer icon">
+                        </div>
+                        <div class="dashboard-icon humidity-icon">
+                            <img src="{{ url_for('static', filename='icons/humidity.png') }}" alt="Humidity icon">
+                        </div>
+                        <div class="dashboard-icon wind-icon">
+                            <img src="{{ url_for('static', filename='icons/wind.png') }}" alt="Wind icon">
+                        </div>
+                    </div>
+                </div>
+                <div class="panel date-card">
+                    <div class="panel-icon"></div>
+                    <div class="dashboard-icon calendar-icon">
+                        <img src="{{ url_for('static', filename='icons/calendar.png') }}" alt="Calendar icon">
+                    </div>
+                    <div class="panel-label">Today's Date</div>
+                    <div class="panel-value" id="date-value">June 30, 2026</div>
+                    <div class="panel-value" id="weekday-value">Wednesday</div>
+                </div>
+                <div class="panel">
+                    <div class="panel-icon"></div>
+                    <div class="dashboard-icon clock-icon">
+                        <img src="{{ url_for('static', filename='icons/clock.png') }}" alt="Clock icon">
+                    </div>
+                    <div class="panel-label">Park Hours</div>
+                    <div class="panel-value">8:00 AM - 10:00 PM</div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <script>
+        async function updateDatePanel() {
+            try {
+                const response = await fetch('/api/time');
+                if (!response.ok) throw new Error('Failed to fetch time');
+                const data = await response.json();
+                document.getElementById('date-value').textContent = data.date;
+                document.getElementById('weekday-value').textContent = data.weekday;
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        updateDatePanel();
+    </script>
+</body>
+</html>
