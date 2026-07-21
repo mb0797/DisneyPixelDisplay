@@ -22,8 +22,9 @@
 
         html, body {
             margin: 0;
-            width: 800px;
-            height: 480px;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             background: #030b12;
         }
@@ -33,8 +34,10 @@
         }
 
         .display-shell {
-            width: 800px;
-            height: 480px;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
             padding: 0;
             margin: 0;
             border: 0;
@@ -55,15 +58,16 @@
         }
 
         .top-panel {
-            height: 65%;
-            padding: 6px 10px 0;
+             flex: 1;
+            min-height: 0;
+            padding: 0;
             position: relative;
             overflow: hidden;
         }
 
         .title {
             position: absolute;
-            top: 8px;
+            top: 12px;
             left: 50%;
             transform: translateX(-50%);
             width: 100%;
@@ -91,7 +95,9 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center bottom;
+            object-position: center;
+            transform: scale(1.08) translateY(10px);
+            transform-origin: center center;
             image-rendering: pixelated;
             z-index: 0;
         }
@@ -274,7 +280,7 @@
         }
 
         .bottom-panel {
-            height: 35%;
+            height: 150px;
             padding: 6px 8px 8px;
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -484,6 +490,8 @@
         </div>
     </div>
     <script>
+        let weatherRefreshTimerId = null;
+
         async function updateDatePanel() {
             try {
                 const response = await fetch('/api/time');
@@ -495,53 +503,49 @@
             }
         }
 
-        async function updateWeatherPanel() {
+        async function updateWeather() {
             try {
                 const response = await fetch('/api/weather');
                 if (!response.ok) throw new Error('Failed to fetch weather');
+
                 const data = await response.json();
                 const castleBackground = document.getElementById('castleBackground');
                 const cloudOverlay = document.getElementById('cloudOverlay');
                 const rainOverlay = document.getElementById('rainOverlay');
                 const weatherConditionIcon = document.getElementById('weather-condition-icon');
+
                 document.getElementById('weather-condition').textContent = data.condition;
                 document.getElementById('weather-temperature').textContent = data.temperature;
                 document.getElementById('weather-humidity').textContent = data.humidity;
                 document.getElementById('weather-wind').textContent = data.wind_speed;
 
                 const iconName = String(data.icon || 'cloudy.png');
-                weatherConditionIcon.src = `/static/icons/${iconName}`;
+                weatherConditionIcon.src = '/static/icons/' + iconName;
 
                 const backgroundName = String(data.background_image || 'cloudy_castle.png');
-                const backgroundSrc = `/static/backgrounds/${backgroundName}`;
+                castleBackground.src = '/static/backgrounds/' + backgroundName;
+
                 const isNight = Number(data.is_day) === 0;
-
-                castleBackground.src = backgroundSrc;
-
-                document
-                    .getElementById("starOverlay")
-                    .classList.toggle("active", isNight);
-                cloudOverlay.classList.toggle("active", Boolean(data.show_cloud_overlay));
-                rainOverlay.classList.toggle("active", Boolean(data.show_rain_overlay));
-
-                console.log({
-                    rawIsDay: data.is_day,
-                    isNight,
-                    backgroundSrc,
-                    actualSrc: castleBackground.src,
-                    actualBackgroundImage: getComputedStyle(castleBackground).backgroundImage
-                });
+                document.getElementById('starOverlay').classList.toggle('active', isNight);
+                cloudOverlay.classList.toggle('active', Boolean(data.show_cloud_overlay));
+                rainOverlay.classList.toggle('active', Boolean(data.show_rain_overlay));
             } catch (error) {
-                document.getElementById('weather-condition').textContent = 'Offline';
-                document.getElementById('weather-temperature').textContent = 'Offline';
-                document.getElementById('weather-humidity').textContent = 'Offline';
-                document.getElementById('weather-wind').textContent = 'Offline';
-                console.error(error);
+                // Keep last successful values in the DOM and retry next interval.
+                console.error('Weather refresh failed:', error);
             }
         }
 
+        function startWeatherAutoRefresh() {
+            if (weatherRefreshTimerId !== null) {
+                return;
+            }
+
+            weatherRefreshTimerId = setInterval(updateWeather, 60000);
+        }
+
         updateDatePanel();
-        updateWeatherPanel();
+        updateWeather();
+        startWeatherAutoRefresh();
     </script>
 </body>
 </html>
